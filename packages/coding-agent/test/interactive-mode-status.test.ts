@@ -96,6 +96,7 @@ type ToolExecutionEndEvent = Extract<AgentSessionEvent, { type: "tool_execution_
 type TerminalTitlePrototype = {
 	handleToolHookStatusEvent(this: TerminalTitleThis, event: TerminalTitleToolHookStatusEvent): void;
 	refreshToolHookStatuses(this: TerminalTitleThis): void;
+	terminalTitle(this: TerminalTitleThis): string;
 	applyTerminalTitle(this: TerminalTitleThis): void;
 	updateTerminalTitle(this: TerminalTitleThis): void;
 	getNormalTerminalTitle(this: TerminalTitleThis): string;
@@ -113,14 +114,14 @@ type TerminalTitleThis = {
 	startToolHookStatusTimer(): void;
 	stopToolHookStatusTimer(): void;
 	refreshToolHookStatuses(): void;
+	terminalTitle(): string;
 	applyTerminalTitle(): void;
 	updateTerminalTitle(): void;
 	getNormalTerminalTitle(): string;
 	ui: {
 		requestRender(): void;
-		terminal: {
-			setTitle(title: string): void;
-		};
+		setTitle(title: string): void;
+		terminal: object;
 	};
 };
 
@@ -275,12 +276,14 @@ describe("InteractiveMode terminal title state", () => {
 			startToolHookStatusTimer: vi.fn(),
 			stopToolHookStatusTimer: vi.fn(),
 			refreshToolHookStatuses: prototype.refreshToolHookStatuses,
+			terminalTitle: prototype.terminalTitle,
 			applyTerminalTitle: prototype.applyTerminalTitle,
 			updateTerminalTitle: prototype.updateTerminalTitle,
 			getNormalTerminalTitle: prototype.getNormalTerminalTitle,
 			ui: {
 				requestRender: vi.fn(),
-				terminal: { setTitle },
+				setTitle,
+				terminal: {},
 			},
 		};
 
@@ -335,12 +338,14 @@ describe("InteractiveMode terminal title state", () => {
 			startToolHookStatusTimer: vi.fn(),
 			stopToolHookStatusTimer: vi.fn(),
 			refreshToolHookStatuses: prototype.refreshToolHookStatuses,
+			terminalTitle: prototype.terminalTitle,
 			applyTerminalTitle: prototype.applyTerminalTitle,
 			updateTerminalTitle: prototype.updateTerminalTitle,
 			getNormalTerminalTitle: prototype.getNormalTerminalTitle,
 			ui: {
 				requestRender: vi.fn(),
-				terminal: { setTitle },
+				setTitle,
+				terminal: {},
 			},
 		};
 
@@ -421,11 +426,13 @@ describe("InteractiveMode terminal title state", () => {
 			toolOutputExpanded: false,
 			workingMessage: "Thinking",
 			workingMessageBeforeActiveTool: undefined,
+			terminalTitle: prototype.terminalTitle,
 			applyTerminalTitle: prototype.applyTerminalTitle,
 			updateTerminalTitle: prototype.updateTerminalTitle,
 			ui: {
 				requestRender: vi.fn(),
-				terminal: { setTitle },
+				setTitle,
+				terminal: {},
 			},
 		};
 
