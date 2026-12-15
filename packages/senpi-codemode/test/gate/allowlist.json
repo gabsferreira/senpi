@@ -8603,6 +8603,13 @@
 			],
 			"reason": "senpi#8621 (fixes #8620): completion()'s smol and slow tiers pick only among the session's scoped models (--models / enabledModels) that have credentials, reject a tier when none has, and refuse it where the runtime has no session to read the scope from. The five new contracts cover those cases; the two unscoped tier contracts keep their names and outcomes. No prompt, schema or import changes.",
 			"changes": []
+		},
+		"senpi#8713": {
+			"additions": [
+				"legacyContracts/test/eval-render-ticker.test.ts/eval result live ticker paints every spinner glyph of a running cell once, on a shared clock grid that its frames do not line up with"
+			],
+			"reason": "senpi#8713: the eval result card's live ticker steps on the shared ticker clock (tickerClock.every) instead of its own setInterval, phased from the running cell's start. The new contract pins that a running cell whose 100 ms spinner frames do not line up with the clock grid still paints each spinner glyph once and in order; the other ticker and elapsed contracts keep their names and outcomes. No prompt, schema or import changes.",
+			"changes": []
 		}
 	}
 }

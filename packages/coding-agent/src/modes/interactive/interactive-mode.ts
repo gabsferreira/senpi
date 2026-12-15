@@ -52,10 +52,13 @@ import {
 	setKeybindings,
 	type Terminal,
 	Text,
+	TICKER_GRID_MS,
+	type Ticker,
 	TruncatedText,
 	type TUI,
 	TuiAltScreen,
 	TuiMainScreen,
+	tickerClock,
 	visibleWidth,
 } from "@earendil-works/pi-tui";
 import chalk from "chalk";
@@ -685,7 +688,7 @@ const EIO_ERRNO = 5;
 const DEFAULT_RETRY_STATUS_REFRESH_INTERVAL_MS = 80;
 const LARGE_SESSION_RETRY_STATUS_REFRESH_INTERVAL_MS = 60_000;
 const DEFAULT_WORKING_STATUS_REFRESH_INTERVAL_MS = 600;
-const DEFAULT_WORKING_STATUS_MESSAGE_ANIMATION_INTERVAL_MS = 32;
+const DEFAULT_WORKING_STATUS_MESSAGE_ANIMATION_INTERVAL_MS = TICKER_GRID_MS;
 const LARGE_SESSION_WORKING_STATUS_REFRESH_INTERVAL_MS = 60_000;
 const LARGE_SESSION_WORKING_STATUS_MESSAGE_INTERVAL_MS = 1_000;
 const FALLBACK_STATUS_KEY = "fallback";
@@ -1214,7 +1217,7 @@ export class InteractiveMode {
 	private activeToolExecutionTerminalTitle: string | undefined = undefined;
 	private workingMessageBeforeActiveTool: string | undefined = undefined;
 	private activeToolHooks = new Map<string, ToolHookStatusStartEvent>();
-	private hookStatusIntervalId: NodeJS.Timeout | undefined = undefined;
+	private hookStatusTicker: Ticker | undefined = undefined;
 	private activeToolTerminalTitle: string | undefined = undefined;
 	private extensionTerminalTitle: string | undefined = undefined;
 	/** The OSC 7501 report last written while a status is active; undefined once cleared. */
@@ -3424,7 +3427,7 @@ export class InteractiveMode {
 	}
 
 	private startToolHookStatusTimer(): void {
-		if (this.hookStatusIntervalId) {
+		if (this.hookStatusTicker) {
 			return;
 		}
 		const intervalMs = largeSessionWorkingStatusInterval(
@@ -3432,17 +3435,12 @@ export class InteractiveMode {
 			DEFAULT_WORKING_STATUS_MESSAGE_ANIMATION_INTERVAL_MS,
 			LARGE_SESSION_WORKING_STATUS_MESSAGE_INTERVAL_MS,
 		);
-		this.hookStatusIntervalId = setInterval(() => {
-			this.refreshToolHookStatuses();
-		}, intervalMs);
-		this.hookStatusIntervalId.unref();
+		this.hookStatusTicker = tickerClock.every(intervalMs, () => this.refreshToolHookStatuses());
 	}
 
 	private stopToolHookStatusTimer(): void {
-		if (this.hookStatusIntervalId) {
-			clearInterval(this.hookStatusIntervalId);
-			this.hookStatusIntervalId = undefined;
-		}
+		this.hookStatusTicker?.stop();
+		this.hookStatusTicker = undefined;
 	}
 
 	private refreshToolHookStatuses(): void {
