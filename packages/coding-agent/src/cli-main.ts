@@ -12,7 +12,7 @@ import "./internal-role.ts";
 import { enableStartupCompileCache } from "./compile-cache.ts";
 import { APP_NAME } from "./config.ts";
 import { scrubBrandFromEnvironment } from "./core/brand.ts";
-import { configureHttpDispatcher } from "./core/http-dispatcher.ts";
+import { prepareHttpDispatcher } from "./core/undici.lazy.ts";
 import { installStaleExtensionContainment } from "./core/stale-extension-containment.ts";
 import { installEarlyInspectorVmImportRecovery } from "./inspector-policy.ts";
 import { dispatchAgentDirectoryCommand } from "./cli/agent-dir-command.ts";
@@ -42,7 +42,7 @@ scrubBrandFromEnvironment();
 process.env.PI_CODING_AGENT = "true";
 process.emitWarning = (() => {}) as typeof process.emitWarning;
 
-configureHttpDispatcher();
+await prepareHttpDispatcher();
 
 // Metadata commands exit above without importing the agent graph or opening any state.
 const { main } = await import("./main.ts");
